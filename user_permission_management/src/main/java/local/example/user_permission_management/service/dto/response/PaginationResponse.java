@@ -1,7 +1,6 @@
 package local.example.user_permission_management.service.dto.response;
 
 public class PaginationResponse {
-
     private Meta meta;
     private Object result;
 

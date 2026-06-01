@@ -7,7 +7,6 @@ import local.example.user_permission_management.service.dto.response.RoleRespons
 
 @Component
 public class RoleMapper {
-
     public Roles toRoles(CreateRoleWithPermissionsRequest req) {
         if (req == null) {
             return null;
@@ -15,7 +14,6 @@ public class RoleMapper {
         Roles role = new Roles();
         role.setRoleName(req.getRoleName());
         role.setDescription(req.getDescription());
-
         return role;
     }
 
@@ -31,7 +29,6 @@ public class RoleMapper {
         response.setCreatedBy(role.getCreatedBy());
         response.setUpdatedAt(role.getUpdatedAt());
         response.setUpdatedBy(role.getUpdatedBy());
-
         return response;
     }
 }

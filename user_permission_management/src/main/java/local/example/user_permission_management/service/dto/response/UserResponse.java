@@ -10,6 +10,8 @@ public class UserResponse {
     private Gender gender;
     private Long roleId;
     private String roleName;
+    private Long circleId;
+    private String circleName;
     private boolean isActive;
     private Instant createdAt;
     private String createdBy;
@@ -65,6 +67,22 @@ public class UserResponse {
 
     public void setRoleName(String roleName) {
         this.roleName = roleName;
+    }
+
+    public Long getCircleId() {
+        return circleId;
+    }
+
+    public void setCircleId(Long circleId) {
+        this.circleId = circleId;
+    }
+
+    public String getCircleName() {
+        return circleName;
+    }
+
+    public void setCircleName(String circleName) {
+        this.circleName = circleName;
     }
 
     public boolean isActive() {

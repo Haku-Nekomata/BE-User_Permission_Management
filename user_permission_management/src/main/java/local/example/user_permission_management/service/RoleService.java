@@ -1,7 +1,6 @@
 package local.example.user_permission_management.service;
 
 import java.util.List;
-
 import local.example.user_permission_management.service.dto.request.CreateRoleWithPermissionsRequest;
 import local.example.user_permission_management.service.dto.request.PermissionRequest;
 import local.example.user_permission_management.service.dto.request.UpdateRoleRequest;

@@ -5,7 +5,6 @@ import java.util.Optional;
 import local.example.user_permission_management.domain.Screens;
 
 public interface ScreenRepository {
-
     List<Screens> findAll();
 
     List<Screens> findAllWithLimitOffset(int offset, int limit);

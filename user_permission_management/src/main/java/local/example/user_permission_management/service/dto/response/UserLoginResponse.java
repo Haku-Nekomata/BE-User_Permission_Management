@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class UserLoginResponse {
     @JsonProperty("access_token")
     private String accessToken;
-
     private UserInfo user;
 
     public UserLoginResponse() {
@@ -37,15 +36,17 @@ public class UserLoginResponse {
         private String email;
         private Long roleId;
         private String roleName;
+        private String userName;
 
         public UserInfo() {
         }
 
-        public UserInfo(long id, String email, Long roleId, String roleName) {
+        public UserInfo(long id, String email, Long roleId, String roleName, String userName) {
             this.id = id;
             this.email = email;
             this.roleId = roleId;
             this.roleName = roleName;
+            this.userName = userName;
         }
 
         public long getId() {
@@ -78,6 +79,14 @@ public class UserLoginResponse {
 
         public void setRoleName(String roleName) {
             this.roleName = roleName;
+        }
+
+        public String getUserName() {
+            return userName;
+        }
+
+        public void setUserName(String userName) {
+            this.userName = userName;
         }
     }
 }

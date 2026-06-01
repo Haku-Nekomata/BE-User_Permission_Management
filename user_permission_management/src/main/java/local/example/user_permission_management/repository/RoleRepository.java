@@ -3,7 +3,6 @@ package local.example.user_permission_management.repository;
 import local.example.user_permission_management.domain.Roles;
 import local.example.user_permission_management.service.dto.request.PermissionRequest;
 import local.example.user_permission_management.service.dto.response.PermissionResponse;
-
 import java.util.List;
 import java.util.Optional;
 

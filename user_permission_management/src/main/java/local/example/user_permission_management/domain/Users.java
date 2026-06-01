@@ -1,7 +1,6 @@
 package local.example.user_permission_management.domain;
 
 import java.time.Instant;
-
 import local.example.user_permission_management.domain.enumeration.Gender;
 
 public class Users {
@@ -19,6 +18,7 @@ public class Users {
     private String updatedBy;
     private boolean isActive;
     private String roleName;
+    private String circleName;
 
     public Users() {
     }
@@ -133,5 +133,13 @@ public class Users {
 
     public void setRoleName(String roleName) {
         this.roleName = roleName;
+    }
+
+    public String getCircleName() {
+        return circleName;
+    }
+
+    public void setCircleName(String circleName) {
+        this.circleName = circleName;
     }
 }

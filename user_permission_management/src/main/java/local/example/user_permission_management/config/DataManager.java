@@ -1,13 +1,11 @@
 package local.example.user_permission_management.config;
 
 import java.io.InputStream;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
-
 import org.springframework.stereotype.Component;
 
 @Component
@@ -46,7 +44,6 @@ public class DataManager {
                                 + "updatedAt DATETIME NULL,"
                                 + "updatedBy NVARCHAR(100) NULL"
                                 + ")";
-
                 String sqlCircles = "CREATE TABLE IF NOT EXISTS circles ("
                                 + "id BIGINT AUTO_INCREMENT PRIMARY KEY,"
                                 + "circleName NVARCHAR(100) NOT NULL,"
@@ -56,7 +53,6 @@ public class DataManager {
                                 + "updatedAt DATETIME NULL,"
                                 + "updatedBy NVARCHAR(100) NULL"
                                 + ")";
-
                 String sqlUsers = "CREATE TABLE IF NOT EXISTS users ("
                                 + "id BIGINT AUTO_INCREMENT PRIMARY KEY,"
                                 + "email VARCHAR(255) NOT NULL UNIQUE,"
@@ -73,13 +69,11 @@ public class DataManager {
                                 + "CONSTRAINT fk_users_roles FOREIGN KEY(roleId) REFERENCES roles(id) ON DELETE SET NULL,"
                                 + "CONSTRAINT fk_users_circles FOREIGN KEY(circleId) REFERENCES circles(id) ON DELETE SET NULL"
                                 + ")";
-
                 String sqlScreens = "CREATE TABLE IF NOT EXISTS screens ("
                                 + "id BIGINT AUTO_INCREMENT PRIMARY KEY,"
                                 + "screenCode VARCHAR(100) NOT NULL UNIQUE,"
                                 + "screenName NVARCHAR(100) NOT NULL"
                                 + ")";
-
                 String sqlPermissions = "CREATE TABLE IF NOT EXISTS permissions ("
                                 + "roleId BIGINT NOT NULL  ,"
                                 + "screenId BIGINT NOT NULL,"
@@ -90,16 +84,13 @@ public class DataManager {
                                 + "FOREIGN KEY(roleId) REFERENCES roles(id) ON DELETE CASCADE,"
                                 + "FOREIGN KEY(screenId) REFERENCES screens(id) ON DELETE CASCADE"
                                 + ")";
-
                 try (Connection connection = getConnection();
                                 Statement statement = connection.createStatement()) {
-
                         statement.execute(sqlRoles);
                         statement.execute(sqlCircles);
                         statement.execute(sqlUsers);
                         statement.execute(sqlScreens);
                         statement.execute(sqlPermissions);
-
                         System.out.println("Database Created Success.");
                 } catch (SQLException e) {
                         System.err.println("ERROR:" + e.getMessage());

@@ -1,23 +1,23 @@
 package local.example.user_permission_management.service.dto.request;
 
 public class UserLoginRequest {
-    private String email;
+    private String userName;
     private String password;
 
     public UserLoginRequest() {
     }
 
-    public UserLoginRequest(String email, String password) {
-        this.email = email;
+    public UserLoginRequest(String userName, String password) {
+        this.userName = userName;
         this.password = password;
     }
 
-    public String getEmail() {
-        return email;
+    public String getuserName() {
+        return userName;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setuserName(String userName) {
+        this.userName = userName;
     }
 
     public String getPassword() {

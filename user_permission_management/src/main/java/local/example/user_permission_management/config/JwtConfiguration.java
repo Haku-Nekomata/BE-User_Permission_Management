@@ -2,7 +2,6 @@ package local.example.user_permission_management.config;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +11,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-
 import local.example.user_permission_management.security.SecurityService;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
@@ -21,7 +19,6 @@ import com.nimbusds.jose.util.Base64;
 public class JwtConfiguration {
     @Value("${user_permission_management.jwt.base64-secret}")
     private String jwtKey;
-
     @Value("${user_permission_management.jwt.access-token-validity-in-seconds}")
     private String jwtExpirationTime;
 

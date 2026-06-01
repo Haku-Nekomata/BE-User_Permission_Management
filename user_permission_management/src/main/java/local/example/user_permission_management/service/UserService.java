@@ -8,7 +8,6 @@ import local.example.user_permission_management.service.dto.response.PaginationR
 import local.example.user_permission_management.service.dto.response.UserResponse;
 
 public interface UserService {
-
     UserResponse save(CreateUserRequest req);
 
     UserResponse adminUpdate(long id, UpdateUserRequest req);
@@ -26,4 +25,8 @@ public interface UserService {
     PaginationResponse findByRoleId(Long roleId, int page, int size);
 
     void assignRoleToUser(long userId, long roleId);
+
+    PaginationResponse findByCircleId(Long circleId, int page, int size);
+
+    void assignCircleToUser(Long userId, Long circleId);
 }

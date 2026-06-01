@@ -1,7 +1,6 @@
 package local.example.user_permission_management.service.mapper;
 
 import org.springframework.stereotype.Component;
-
 import local.example.user_permission_management.domain.Circles;
 import local.example.user_permission_management.service.dto.request.CreateCircleRequest;
 import local.example.user_permission_management.service.dto.response.CircleResponse;
@@ -12,27 +11,20 @@ public class CircleMapper {
         if (req == null) {
             return null;
         }
-
         Circles circle = new Circles();
-
         circle.setCircleName(req.getCircleName());
         circle.setDescription(req.getDescription());
-
         return circle;
     }
 
     public CircleResponse toCircleResponse(Circles circle) {
-
         if (circle == null) {
             return null;
         }
-
         CircleResponse res = new CircleResponse();
-
         res.setId(circle.getId());
         res.setCircleName(circle.getCircleName());
         res.setDescription(circle.getDescription());
-
         return res;
     }
 }

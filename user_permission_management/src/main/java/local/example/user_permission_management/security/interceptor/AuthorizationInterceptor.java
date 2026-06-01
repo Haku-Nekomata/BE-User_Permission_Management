@@ -2,7 +2,6 @@ package local.example.user_permission_management.security.interceptor;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import local.example.user_permission_management.domain.Users;
@@ -26,13 +25,11 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         String email = SecurityService.getCurrentUserLogin().orElse(null);
         if (email == null)
             return true;
-
         Users user = userRepository.findByEmail(email).orElse(null);
         if (user == null || user.getRoleId() == null) {
             response.sendError(403, "Access Denied: No Role Assigned");
             return false;
         }
-
         String uri = request.getRequestURI();
         String screenCode = extractScreenCode(uri);
         if (screenCode == null) {
@@ -40,16 +37,13 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         }
         String method = request.getMethod();
         String permissionField = method.equalsIgnoreCase("GET") ? "canView" : "canEdit";
-
         boolean hasAccess = roleRepository.checkPermission(user.getRoleId(), screenCode, permissionField);
-
         if (!hasAccess) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setCharacterEncoding("UTF-8");
             response.getWriter().write("You have no authorize at this page");
             return false;
         }
-
         return true;
     }
 

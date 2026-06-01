@@ -5,9 +5,7 @@ import local.example.user_permission_management.domain.Roles;
 import local.example.user_permission_management.repository.RoleRepository;
 import local.example.user_permission_management.service.dto.request.PermissionRequest;
 import local.example.user_permission_management.service.dto.response.PermissionResponse;
-
 import org.springframework.stereotype.Repository;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +13,6 @@ import java.util.Optional;
 
 @Repository
 public class RoleRepositoryImpl implements RoleRepository {
-
     @Override
     public void save(Roles roles) {
         String sql = "INSERT INTO roles (roleName, description, createdBy, createdAt) VALUES (?, ?, ?, NOW())";
@@ -111,7 +108,6 @@ public class RoleRepositoryImpl implements RoleRepository {
         String sql = "SELECT p." + field + " FROM permissions p " +
                 "JOIN screens s ON p.screenId = s.id " +
                 "WHERE p.roleId = ? AND s.screenCode = ?";
-
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, roleId);
@@ -184,18 +180,14 @@ public class RoleRepositoryImpl implements RoleRepository {
     public void updatePermissionsBatch(long roleId, List<PermissionRequest> requests) {
         // Câu lệnh 1: Xóa sạch quyền cũ của Role này
         String deleteSql = "DELETE FROM permissions WHERE roleId = ?";
-
         String insertSql = "INSERT INTO permissions (roleId, screenId, canView, canEdit) VALUES (?, ?, ?, ?)";
-
         try (Connection conn = DataManager.getConnection()) {
             conn.setAutoCommit(false); // Quan trọng: Để đảm bảo Xóa và Chèn là một khối thống nhất
-
             // Bước 1: Xóa hết quyền cũ
             try (PreparedStatement deletePstmt = conn.prepareStatement(deleteSql)) {
                 deletePstmt.setLong(1, roleId);
                 deletePstmt.executeUpdate();
             }
-
             // Bước 2: Chèn batch mới
             if (requests != null && !requests.isEmpty()) {
                 try (PreparedStatement insertPstmt = conn.prepareStatement(insertSql)) {
@@ -209,9 +201,7 @@ public class RoleRepositoryImpl implements RoleRepository {
                     insertPstmt.executeBatch();
                 }
             }
-
             conn.commit(); // Lưu thay đổi nếu mọi thứ ổn định
-
         } catch (SQLException e) {
             // Nếu có lỗi ở bất kỳ bước nào, Rollback lại để không mất dữ liệu cũ
             try (Connection conn = DataManager.getConnection()) {
@@ -264,7 +254,6 @@ public class RoleRepositoryImpl implements RoleRepository {
                 "FROM permissions p " +
                 "JOIN screens s ON p.screenId = s.id " +
                 "WHERE p.roleId = ?";
-
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, roleId);

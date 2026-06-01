@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import local.example.user_permission_management.service.RoleService;
 import local.example.user_permission_management.service.UserService;
 import local.example.user_permission_management.service.dto.request.CreateRoleWithPermissionsRequest;
@@ -52,7 +51,6 @@ public class RoleResource {
             @PathVariable Long roleId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-
         return ResponseEntity.ok(this.userService.findByRoleId(roleId, page, size));
     }
 
@@ -60,9 +58,7 @@ public class RoleResource {
     public ResponseEntity<Void> addUserToRole(
             @PathVariable Long roleId,
             @PathVariable Long userId) {
-
         this.userService.assignRoleToUser(userId, roleId);
-
         return ResponseEntity.ok().build();
     }
 

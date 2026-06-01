@@ -15,6 +15,8 @@ public interface UserRepository {
 
     Optional<Users> findByEmail(String email);
 
+    Optional<Users> findByUserName(String userName);
+
     List<Users> findAll();
 
     List<Users> findAllWithLimitOffset(int offset, int limit);
@@ -26,4 +28,10 @@ public interface UserRepository {
     long countByRoleId(Long roleId);
 
     void updateRoleId(long userId, Long roleId);
+
+    List<Users> findAllByCircleId(Long circleId, int offset, int limit);
+
+    long countByCircleId(Long circleId);
+
+    void updateCircleId(long userId, Long circleId);
 }

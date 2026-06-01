@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import local.example.user_permission_management.service.ScreenService;
 import local.example.user_permission_management.service.dto.response.PaginationResponse;
 import local.example.user_permission_management.service.dto.response.ScreenResponse;
@@ -24,7 +23,6 @@ public class ScreenResource {
     public ResponseEntity<PaginationResponse> getAllScreens(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-
         return ResponseEntity.ok(
                 screenService.findAll(page, size));
     }
@@ -32,7 +30,6 @@ public class ScreenResource {
     @GetMapping("/{id}")
     public ResponseEntity<ScreenResponse> getScreen(
             @PathVariable long id) {
-
         return ResponseEntity.ok(
                 screenService.findOne(id));
     }

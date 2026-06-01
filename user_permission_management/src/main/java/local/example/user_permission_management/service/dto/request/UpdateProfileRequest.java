@@ -3,7 +3,6 @@ package local.example.user_permission_management.service.dto.request;
 import local.example.user_permission_management.domain.enumeration.Gender;
 
 public class UpdateProfileRequest {
-
     private String email;
     private String username;
     private String password;

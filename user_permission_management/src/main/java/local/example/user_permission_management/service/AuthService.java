@@ -4,7 +4,5 @@ import local.example.user_permission_management.service.dto.request.UserLoginReq
 import local.example.user_permission_management.service.dto.response.UserLoginResponse;
 
 public interface AuthService {
-
     UserLoginResponse login(UserLoginRequest req);
-
 }

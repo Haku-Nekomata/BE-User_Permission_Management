@@ -4,16 +4,13 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.stereotype.Repository;
-
 import local.example.user_permission_management.config.DataManager;
 import local.example.user_permission_management.domain.Circles;
 import local.example.user_permission_management.repository.CircleRepository;
 
 @Repository
 public class CircleRepositoryImpl implements CircleRepository {
-
     @Override
     public void save(Circles circle) {
         String sql = "INSERT INTO circles (circleName, description, createdBy, createdAt) VALUES (?, ?, ?, NOW())";
@@ -96,13 +93,25 @@ public class CircleRepositoryImpl implements CircleRepository {
         c.setId(rs.getLong("id"));
         c.setCircleName(rs.getString("circleName"));
         c.setDescription(rs.getString("description"));
-
         Timestamp createdAt = rs.getTimestamp("createdAt");
         if (createdAt != null) {
             c.setCreatedAt(createdAt.toInstant());
         }
-
         c.setCreatedBy(rs.getString("createdBy"));
         return c;
+    }
+
+    @Override
+    public long countAll() {
+        String sql = "SELECT COUNT(id) FROM circles";
+        try (Connection conn = DataManager.getConnection();
+                Statement stmt = conn.createStatement();
+                ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next())
+                return rs.getLong(1);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 }

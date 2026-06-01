@@ -1,12 +1,11 @@
 package local.example.user_permission_management.service.impl;
 
 import java.util.List;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import local.example.user_permission_management.domain.Users;
 import local.example.user_permission_management.domain.enumeration.Gender;
+import local.example.user_permission_management.repository.CircleRepository;
 import local.example.user_permission_management.repository.RoleRepository;
 import local.example.user_permission_management.repository.UserRepository;
 import local.example.user_permission_management.rest.error.BadRequestAlertException;
@@ -19,7 +18,6 @@ import local.example.user_permission_management.service.dto.request.UpdateUserRe
 import local.example.user_permission_management.service.dto.response.PaginationResponse;
 import local.example.user_permission_management.service.dto.response.UserResponse;
 import local.example.user_permission_management.service.mapper.UserMapper;
-
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -29,16 +27,19 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
+    private final CircleRepository circleRepository;
 
     public UserServiceImpl(
             UserRepository userRepository,
             UserMapper userMapper,
             PasswordEncoder passwordEncoder,
-            RoleRepository roleRepository) {
+            RoleRepository roleRepository,
+            CircleRepository circleRepository) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
         this.roleRepository = roleRepository;
+        this.circleRepository = circleRepository;
     }
 
     @Override
@@ -59,7 +60,6 @@ public class UserServiceImpl implements UserService {
     public UserResponse adminUpdate(long id, UpdateUserRequest req) {
         validateUpdateUserRequest(req);
         Users currentUser = findUserById(id);
-
         currentUser.setUpdatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
         UpdateBasicInfo(currentUser, req.getEmail(), req.getUsername(), req.getGender());
         if (req.isResetPassword()) {
@@ -68,7 +68,6 @@ public class UserServiceImpl implements UserService {
         currentUser.setActive(req.isActive());
         this.userRepository.update(currentUser);
         Users updatedUser = findUserById(id);
-
         return this.userMapper.userToUserResponse(updatedUser);
     }
 
@@ -103,9 +102,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Users getUserByUsername(String email) {
-        return this.userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundAlertException("User with email = " + email + " not exist"));
+    public Users getUserByUsername(String userName) {
+        return this.userRepository.findByUserName(userName)
+                .orElseThrow(() -> new NotFoundAlertException("Username or password is incorrect"));
     }
 
     @Override
@@ -189,11 +188,9 @@ public class UserServiceImpl implements UserService {
         if (email != null && !email.isBlank()) {
             currentUser.setEmail(email);
         }
-
         if (username != null && !username.isBlank()) {
             currentUser.setUsername(username);
         }
-
         if (gender != null && gender != currentUser.getGender()) {
             currentUser.setGender(gender);
         }
@@ -209,17 +206,14 @@ public class UserServiceImpl implements UserService {
         List<Users> listUsers = this.userRepository.findAllByRoleId(roleId, offset, size);
         long totalElements = this.userRepository.countByRoleId(roleId);
         int totalPages = (int) Math.ceil((double) totalElements / size);
-
         PaginationResponse.Meta meta = new PaginationResponse.Meta();
         meta.setPage(page);
         meta.setSize(size);
         meta.setTotalElements(totalElements);
         meta.setTotalPages(totalPages);
-
         List<UserResponse> usersDtoList = listUsers.stream()
                 .map(this.userMapper::userToUserResponse)
                 .toList();
-
         PaginationResponse res = new PaginationResponse();
         res.setMeta(meta);
         res.setResult(usersDtoList);
@@ -233,5 +227,38 @@ public class UserServiceImpl implements UserService {
         this.roleRepository.findById(roleId)
                 .orElseThrow(() -> new NotFoundAlertException("Role not found with id: " + roleId));
         this.userRepository.updateRoleId(userId, roleId);
+    }
+
+    @Override
+    public PaginationResponse findByCircleId(Long circleId, int page, int size) {
+        if (page < 1)
+            page = 1;
+        if (size < 1)
+            size = 10;
+        int offset = (page - 1) * size;
+        List<Users> listUsers = this.userRepository.findAllByCircleId(circleId, offset, size);
+        long totalElements = this.userRepository.countByCircleId(circleId);
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        PaginationResponse.Meta meta = new PaginationResponse.Meta();
+        meta.setPage(page);
+        meta.setSize(size);
+        meta.setTotalElements(totalElements);
+        meta.setTotalPages(totalPages);
+        List<UserResponse> usersDtoList = listUsers.stream()
+                .map(this.userMapper::userToUserResponse)
+                .toList();
+        PaginationResponse res = new PaginationResponse();
+        res.setMeta(meta);
+        res.setResult(usersDtoList);
+        return res;
+    }
+
+    @Override
+    public void assignCircleToUser(Long userId, Long circleId) {
+        this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundAlertException("User not found with id: " + userId));
+        this.circleRepository.findById(circleId)
+                .orElseThrow(() -> new NotFoundAlertException("Circle not found with id: " + circleId));
+        this.userRepository.updateCircleId(userId, circleId);
     }
 }

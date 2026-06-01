@@ -1,12 +1,9 @@
 package local.example.user_permission_management.service.impl;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
-
 import local.example.user_permission_management.domain.Circles;
-import local.example.user_permission_management.domain.Users;
 import local.example.user_permission_management.repository.CircleRepository;
 import local.example.user_permission_management.repository.UserRepository;
 import local.example.user_permission_management.rest.error.NotFoundAlertException;
@@ -15,6 +12,7 @@ import local.example.user_permission_management.service.CircleService;
 import local.example.user_permission_management.service.dto.request.UpdateCircleRequest;
 import local.example.user_permission_management.service.dto.request.CreateCircleRequest;
 import local.example.user_permission_management.service.dto.response.CircleResponse;
+import local.example.user_permission_management.service.dto.response.PaginationResponse;
 import local.example.user_permission_management.service.mapper.CircleMapper;
 
 @Service
@@ -40,21 +38,12 @@ public class CircleServiceImpl implements CircleService {
     }
 
     @Override
-    public List<CircleResponse> findAll() {
-        return circleRepository.findAll().stream()
-                .map(circleMapper::toCircleResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
     public CircleResponse update(long id, UpdateCircleRequest req) {
         Circles circle = circleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Circle not found"));
-
         circle.setCircleName(req.getCircleName());
         circle.setDescription(req.getDescription());
         circle.setUpdatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
-
         circleRepository.update(circle);
         return circleMapper.toCircleResponse(circle);
     }
@@ -74,20 +63,35 @@ public class CircleServiceImpl implements CircleService {
     }
 
     @Override
-    public void addUserToCircle(long circleId, long userId) {
-        Users user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        user.setCircleId(circleId);
-        userRepository.update(user);
+    public CircleResponse findOne(long id) {
+        Circles circle = this.circleRepository.findById(id)
+                .orElseThrow(() -> new NotFoundAlertException("Circle not found"));
+        CircleResponse res = this.circleMapper.toCircleResponse(circle);
+        return res;
     }
 
     @Override
-    public void removeUserFromCircle(long userId) {
-        Users user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        user.setCircleId(null);
-        userRepository.update(user);
+    public PaginationResponse findAll(int page, int size) {
+        if (page < 1)
+            page = 1;
+        if (size < 1)
+            size = 10;
+        int offset = (page - 1) * size;
+        List<Circles> listCircles = this.circleRepository.findAll();
+        long totalElements = this.circleRepository.countAll();
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        PaginationResponse.Meta meta = new PaginationResponse.Meta();
+        meta.setPage(page);
+        meta.setSize(size);
+        meta.setTotalElements(totalElements);
+        meta.setTotalPages(totalPages);
+        List<CircleResponse> circleDtoList = listCircles.stream()
+                .map(item -> this.circleMapper.toCircleResponse(item))
+                .toList();
+        PaginationResponse res = new PaginationResponse();
+        res.setMeta(meta);
+        res.setResult(circleDtoList);
+        return res;
     }
+
 }

@@ -3,10 +3,8 @@ package local.example.user_permission_management.security;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
-
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -20,7 +18,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Service;
-
 import local.example.user_permission_management.service.dto.response.UserLoginResponse;
 import com.nimbusds.jose.util.Base64;
 
@@ -28,13 +25,10 @@ import com.nimbusds.jose.util.Base64;
 public class SecurityService {
     private final JwtEncoder jwtEncoder;
     public static final MacAlgorithm JWT_ALGORITHM = MacAlgorithm.HS512;
-
     @Value("${user_permission_management.jwt.base64-secret}")
     public String jwtKey;
-
     @Value("${user_permission_management.jwt.access-token-validity-in-seconds}")
     public long accessTokenExpirationTime;
-
     @Value("${user_permission_management.jwt.refresh-token-validity-in-seconds}")
     public long refreshTokenExpirationTime;
 
@@ -45,7 +39,6 @@ public class SecurityService {
     public String createAccessToken(UserLoginResponse.UserInfo res) {
         Instant now = Instant.now();
         Instant validity = now.plus(accessTokenExpirationTime, ChronoUnit.SECONDS);
-
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(res.getEmail())
                 .issuedAt(now)
@@ -54,7 +47,6 @@ public class SecurityService {
                 .claim("roleId", res.getRoleId())
                 .claim("roleName", res.getRoleName() != null ? res.getRoleName() : "")
                 .build();
-
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
     }
@@ -63,19 +55,16 @@ public class SecurityService {
     // Instant now = Instant.now();
     // Instant validity = now.plus(refreshTokenExpirationTime,
     // ChronoUnit.SECONDS);
-
     // JwtClaimsSet claims = JwtClaimsSet.builder()
     // .subject(res.getEmail())
     // .issuedAt(now)
     // .expiresAt(validity)
     // .claim("id", res.getId())
     // .build();
-
     // JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
     // return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader,
     // claims)).getTokenValue();
     // }
-
     public static Optional<String> getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
@@ -84,7 +73,6 @@ public class SecurityService {
     public static Optional<Long> getCurrentUserId() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
             return Optional.ofNullable(jwt.getClaim("id"));
         }

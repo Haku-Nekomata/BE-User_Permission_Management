@@ -1,9 +1,7 @@
 package local.example.user_permission_management.service.impl;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
-
 import local.example.user_permission_management.domain.Roles;
 import local.example.user_permission_management.repository.RoleRepository;
 import local.example.user_permission_management.rest.error.BadRequestAlertException;
@@ -36,14 +34,11 @@ public class RoleServiceImpl implements RoleService {
         if (roleRepository.existsByName(req.getRoleName())) {
             throw new BadRequestAlertException("Role already exists");
         }
-
         Roles role = new Roles();
         role.setRoleName(req.getRoleName());
         role.setDescription(req.getDescription());
         role.setCreatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
-
         long generatedId = roleRepository.saveFullRole(role, req.getPermissions());
-
         role.setId(generatedId);
         return this.roleMapper.roleToRoleResponse(role);
     }
@@ -57,7 +52,6 @@ public class RoleServiceImpl implements RoleService {
         currentRole.setDescription(req.getDescription());
         currentRole.setUpdatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
         this.roleRepository.update(currentRole);
-
         if (req.getPermissions() != null) {
             this.roleRepository.updatePermissionsBatch(id, req.getPermissions());
         }
@@ -79,12 +73,9 @@ public class RoleServiceImpl implements RoleService {
     public RoleResponse findOne(long id) {
         Roles role = this.roleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundAlertException("Role not found"));
-
         RoleResponse res = this.roleMapper.roleToRoleResponse(role);
-
         List<PermissionResponse> permissions = roleRepository.findPermissionsByRoleId(id);
         res.setPermissions(permissions);
-
         return res;
     }
 
@@ -115,7 +106,6 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public void updatePermissions(long roleId, List<PermissionRequest> requests) {
         findRoleById(roleId);
-
         if (requests != null && !requests.isEmpty()) {
             roleRepository.updatePermissionsBatch(roleId, requests);
         }

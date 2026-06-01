@@ -3,7 +3,6 @@ package local.example.user_permission_management.config;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
 import local.example.user_permission_management.security.interceptor.AuthorizationInterceptor;
 
 @Configuration
