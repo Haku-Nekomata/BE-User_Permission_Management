@@ -98,6 +98,11 @@ public class CircleRepositoryImpl implements CircleRepository {
             c.setCreatedAt(createdAt.toInstant());
         }
         c.setCreatedBy(rs.getString("createdBy"));
+        Timestamp updatedAt = rs.getTimestamp("updatedAt");
+        if (updatedAt != null) {
+            c.setUpdatedAt(updatedAt.toInstant());
+        }
+        c.setUpdatedBy(rs.getString("updatedBy"));
         return c;
     }
 
@@ -113,5 +118,42 @@ public class CircleRepositoryImpl implements CircleRepository {
             e.printStackTrace();
         }
         return 0;
+    }
+
+    @Override
+    public boolean existsByName(String circleName) {
+        String sql = "SELECT 1 FROM circles WHERE circleName = ?";
+        try (Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, circleName);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next())
+                    return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String circleName, long id) {
+        String sql = """
+                SELECT 1 FROM circles
+                WHERE circleName = ?
+                AND id <> ?
+                """;
+        try (
+                Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql);) {
+            pstmt.setString(1, circleName);
+            pstmt.setLong(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 }

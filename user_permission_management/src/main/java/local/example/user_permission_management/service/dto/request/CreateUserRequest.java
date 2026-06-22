@@ -3,7 +3,8 @@ package local.example.user_permission_management.service.dto.request;
 import local.example.user_permission_management.domain.enumeration.Gender;
 
 public class CreateUserRequest {
-    private String username;
+    private String userName;
+    private String fullName;
     private String email;
     private String password;
     private Gender gender;
@@ -11,19 +12,28 @@ public class CreateUserRequest {
     public CreateUserRequest() {
     }
 
-    public CreateUserRequest(String username, String email, String password, Gender gender) {
-        this.username = username;
+    public CreateUserRequest(String userName, String fullName, String email, String password, Gender gender) {
+        this.userName = userName;
+        this.fullName = fullName;
         this.email = email;
         this.password = password;
         this.gender = gender;
     }
 
-    public String getUsername() {
-        return username;
+    public String getUserName() {
+        return userName;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public String getEmail() {

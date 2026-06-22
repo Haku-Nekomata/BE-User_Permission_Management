@@ -37,7 +37,7 @@ public class RoleServiceImpl implements RoleService {
         Roles role = new Roles();
         role.setRoleName(req.getRoleName());
         role.setDescription(req.getDescription());
-        role.setCreatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+        role.setCreatedBy(SecurityService.getCurrentUserName().orElse("SYSTEM"));
         long generatedId = roleRepository.saveFullRole(role, req.getPermissions());
         role.setId(generatedId);
         return this.roleMapper.roleToRoleResponse(role);
@@ -48,9 +48,11 @@ public class RoleServiceImpl implements RoleService {
         Roles currentRole = roleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundAlertException("Role not found"));
         validateRoleInfo(req.getRoleName());
+        if (roleRepository.existsByNameAndIdNot(req.getRoleName(), id))
+            throw new BadRequestAlertException("Role already exists");
         currentRole.setRoleName(req.getRoleName());
         currentRole.setDescription(req.getDescription());
-        currentRole.setUpdatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+        currentRole.setUpdatedBy(SecurityService.getCurrentUserName().orElse("SYSTEM"));
         this.roleRepository.update(currentRole);
         if (req.getPermissions() != null) {
             this.roleRepository.updatePermissionsBatch(id, req.getPermissions());
@@ -113,10 +115,10 @@ public class RoleServiceImpl implements RoleService {
 
     private void validateRoleInfo(String roleName) {
         if (roleName == null || roleName.trim().isEmpty()) {
-            throw new BadRequestAlertException("Username cannot be blank");
+            throw new BadRequestAlertException("Role name cannot be blank");
         }
-        if (roleName.length() < 2 || roleName.length() > 256) {
-            throw new BadRequestAlertException("Username must be between 2 and 256 characters");
+        if (roleName.length() < 2 || roleName.length() > 60) {
+            throw new BadRequestAlertException("Role name must be between 2 and 60 characters");
         }
     }
 }

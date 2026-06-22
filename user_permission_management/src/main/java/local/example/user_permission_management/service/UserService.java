@@ -14,19 +14,23 @@ public interface UserService {
 
     UserResponse updateProfile(long id, UpdateProfileRequest req);
 
-    PaginationResponse findAll(int page, int size);
+    PaginationResponse findAll(int page, int size, String search);
 
     UserResponse findOne(long id);
 
     void delete(long id);
 
-    Users getUserByUsername(String username);
+    Users getUserByUsername(String userName);
 
     PaginationResponse findByRoleId(Long roleId, int page, int size);
 
-    void assignRoleToUser(long userId, long roleId);
+    void assignRoleToUser(long userId, Long roleId);
+
+    void removeRoleFromUser(long userId, Long roleId);
 
     PaginationResponse findByCircleId(Long circleId, int page, int size);
 
     void assignCircleToUser(Long userId, Long circleId);
+
+    void removeCircleFromUser(long userId, Long circleId);
 }

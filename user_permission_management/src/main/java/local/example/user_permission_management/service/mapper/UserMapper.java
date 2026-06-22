@@ -12,9 +12,10 @@ public class UserMapper {
             return null;
         }
         Users user = new Users();
-        user.setUsername(req.getUsername());
+        user.setUserName(req.getUserName());
         user.setEmail(req.getEmail());
         user.setPassword(req.getPassword());
+        user.setFullName(req.getFullName());
         user.setGender(req.getGender());
         return user;
     }
@@ -25,9 +26,11 @@ public class UserMapper {
         }
         UserResponse response = new UserResponse();
         response.setId(user.getId());
-        response.setUsername(user.getUsername());
+        response.setUserName(user.getUserName());
+        response.setFullName(user.getFullName());
         response.setEmail(user.getEmail());
         response.setGender(user.getGender());
+        response.setAvatar(user.getAvatar());
         response.setActive(user.isActive());
         response.setCreatedAt(user.getCreatedAt());
         response.setCreatedBy(user.getCreatedBy());

@@ -42,8 +42,8 @@ public class UserResource {
     @GetMapping
     public ResponseEntity<PaginationResponse> getAllUser(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(this.userService.findAll(page, size));
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(this.userService.findAll(page, size, search));
     }
-
 }

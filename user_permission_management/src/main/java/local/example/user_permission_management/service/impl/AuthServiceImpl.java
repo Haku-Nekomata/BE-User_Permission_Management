@@ -48,7 +48,7 @@ public class AuthServiceImpl implements AuthService {
                 currentUser.getEmail(),
                 currentUser.getRoleId(),
                 currentUser.getRoleName(),
-                currentUser.getUsername());
+                currentUser.getUserName());
         res.setUser(userInfo);
         String accessToken = this.securityService.createAccessToken(userInfo);
         res.setAccessToken(accessToken);

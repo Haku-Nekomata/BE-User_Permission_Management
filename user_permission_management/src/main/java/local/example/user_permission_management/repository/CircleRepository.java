@@ -16,4 +16,8 @@ public interface CircleRepository {
     void deleteById(long id);
 
     long countAll();
+
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String circleName, long id);
 }

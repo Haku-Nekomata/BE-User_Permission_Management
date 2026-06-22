@@ -89,7 +89,7 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public boolean existsByName(String name) {
-        String sql = "SELECT COUNT(*) FROM roles WHERE roleName = ?";
+        String sql = "SELECT 1 FROM roles WHERE roleName = ?";
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, name);
@@ -98,6 +98,27 @@ public class RoleRepositoryImpl implements RoleRepository {
                     return rs.getInt(1) > 0;
             }
         } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String roleName, long id) {
+        String sql = """
+                SELECT 1 FROM roles
+                WHERE roleName = ?
+                AND id <> ?
+                """;
+        try (
+                Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql);) {
+            pstmt.setString(1, roleName);
+            pstmt.setLong(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return false;

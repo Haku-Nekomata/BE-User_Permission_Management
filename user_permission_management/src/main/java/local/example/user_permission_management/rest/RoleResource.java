@@ -62,6 +62,14 @@ public class RoleResource {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{roleId}/remove-user/{userId}")
+    public ResponseEntity<Void> removeUserFromRole(
+            @PathVariable Long roleId,
+            @PathVariable Long userId) {
+        this.userService.removeRoleFromUser(userId, roleId);
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> updateRole(@PathVariable("id") Long id, @RequestBody UpdateRoleRequest req) {
         return ResponseEntity.ok(this.roleService.update(id, req));

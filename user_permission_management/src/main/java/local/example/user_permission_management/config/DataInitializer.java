@@ -11,16 +11,16 @@ public class DataInitializer {
     private final PasswordEncoder passwordEncoder;
 
     public void initData() {
-        long adminRoleId = createRoleIfNotExist("admin", "Quản trị viên hệ thống");
-        long managerRoleId = createRoleIfNotExist("manager", "Quản lý nghiệp vụ");
-        long staffRoleId = createRoleIfNotExist("staff", "Nhân viên vận hành");
+        long adminRoleId = createRoleIfNotExist("admin", "Administrator");
+        long managerRoleId = createRoleIfNotExist("manager", "Manager");
+        long staffRoleId = createRoleIfNotExist("staff", "Staff");
         createUserIfNotExist("admin", adminRoleId);
         createUserIfNotExist("manager", managerRoleId);
         createUserIfNotExist("staff", staffRoleId);
-        long userScreenId = createScreenIfNotExist("users", "Quản lý người dùng");
-        long roleScreenId = createScreenIfNotExist("roles", "Quản lý vai trò");
-        long circleScreenId = createScreenIfNotExist("circles", "Quản lý phòng ban");
-        long screenScreenId = createScreenIfNotExist("screens", "Quản lý màn hình");
+        long userScreenId = createScreenIfNotExist("users", "User Management");
+        long roleScreenId = createScreenIfNotExist("roles", "Role Management");
+        long circleScreenId = createScreenIfNotExist("circles", "Circle Management");
+        long screenScreenId = createScreenIfNotExist("screens", "Screen Management");
         assignFullPermission(adminRoleId, userScreenId);
         assignFullPermission(adminRoleId, roleScreenId);
         assignFullPermission(adminRoleId, circleScreenId);
@@ -52,7 +52,7 @@ public class DataInitializer {
     private void createUserIfNotExist(String name, long roleId) {
         String email = name + "@example.com";
         String checkSql = "SELECT id FROM users WHERE email = ?";
-        String insertSql = "INSERT INTO users (username, email, password_hash, roleId, isActive, createdAt) VALUES (?, ?, ?, ?, 1, NOW())";
+        String insertSql = "INSERT INTO users (username, fullName, email, password_hash, roleId, isActive, createdAt) VALUES (?, ?, ?, ?, ?, 1, NOW())";
         try (Connection conn = DataManager.getConnection()) {
             PreparedStatement pstmt = conn.prepareStatement(checkSql);
             pstmt.setString(1, email);
@@ -60,9 +60,10 @@ public class DataInitializer {
                 return;
             PreparedStatement insStmt = conn.prepareStatement(insertSql);
             insStmt.setString(1, name);
-            insStmt.setString(2, email);
-            insStmt.setString(3, passwordEncoder.encode("123456789"));
-            insStmt.setLong(4, roleId);
+            insStmt.setString(2, name);
+            insStmt.setString(3, email);
+            insStmt.setString(4, passwordEncoder.encode("123456789"));
+            insStmt.setLong(5, roleId);
             insStmt.executeUpdate();
             System.out.println(">>> Created default account: " + name);
         } catch (SQLException e) {

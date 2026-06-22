@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import local.example.user_permission_management.domain.Circles;
 import local.example.user_permission_management.repository.CircleRepository;
-import local.example.user_permission_management.repository.UserRepository;
+import local.example.user_permission_management.rest.error.BadRequestAlertException;
 import local.example.user_permission_management.rest.error.NotFoundAlertException;
 import local.example.user_permission_management.security.SecurityService;
 import local.example.user_permission_management.service.CircleService;
@@ -18,21 +18,22 @@ import local.example.user_permission_management.service.mapper.CircleMapper;
 @Service
 public class CircleServiceImpl implements CircleService {
     private final CircleRepository circleRepository;
-    private final UserRepository userRepository;
     private final CircleMapper circleMapper;
 
     public CircleServiceImpl(CircleRepository circleRepository,
-            UserRepository userRepository,
             CircleMapper circleMapper) {
         this.circleRepository = circleRepository;
-        this.userRepository = userRepository;
         this.circleMapper = circleMapper;
     }
 
     @Override
     public CircleResponse save(CreateCircleRequest req) {
+        validateCircleInfo(req.getCircleName());
+        if (circleRepository.existsByName(req.getCircleName())) {
+            throw new BadRequestAlertException("Circle already exists");
+        }
         Circles circle = circleMapper.toCircles(req);
-        circle.setCreatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+        circle.setCreatedBy(SecurityService.getCurrentUserName().orElse("SYSTEM"));
         circleRepository.save(circle);
         return circleMapper.toCircleResponse(circle);
     }
@@ -41,9 +42,13 @@ public class CircleServiceImpl implements CircleService {
     public CircleResponse update(long id, UpdateCircleRequest req) {
         Circles circle = circleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Circle not found"));
+        validateCircleInfo(req.getCircleName());
+        if (circleRepository.existsByNameAndIdNot(req.getCircleName(), id)) {
+            throw new BadRequestAlertException("Circle already exists");
+        }
         circle.setCircleName(req.getCircleName());
         circle.setDescription(req.getDescription());
-        circle.setUpdatedBy(SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+        circle.setUpdatedBy(SecurityService.getCurrentUserName().orElse("SYSTEM"));
         circleRepository.update(circle);
         return circleMapper.toCircleResponse(circle);
     }
@@ -76,7 +81,6 @@ public class CircleServiceImpl implements CircleService {
             page = 1;
         if (size < 1)
             size = 10;
-        int offset = (page - 1) * size;
         List<Circles> listCircles = this.circleRepository.findAll();
         long totalElements = this.circleRepository.countAll();
         int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -94,4 +98,12 @@ public class CircleServiceImpl implements CircleService {
         return res;
     }
 
+    private void validateCircleInfo(String circleName) {
+        if (circleName == null || circleName.trim().isEmpty()) {
+            throw new BadRequestAlertException("Circle name cannot be blank");
+        }
+        if (circleName.length() < 2 || circleName.length() > 60) {
+            throw new BadRequestAlertException("Role name must be between 2 and 60 characters");
+        }
+    }
 }

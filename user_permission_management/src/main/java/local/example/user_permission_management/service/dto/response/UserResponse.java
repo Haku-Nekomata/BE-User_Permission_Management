@@ -7,7 +7,9 @@ public class UserResponse {
     private long id;
     private String email;
     private String userName;
+    private String fullName;
     private Gender gender;
+    private String avatar;
     private Long roleId;
     private String roleName;
     private Long circleId;
@@ -37,12 +39,28 @@ public class UserResponse {
         this.email = email;
     }
 
-    public String getUsername() {
+    public String getUserName() {
         return userName;
     }
 
-    public void setUsername(String userName) {
+    public void setUserName(String userName) {
         this.userName = userName;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public Gender getGender() {

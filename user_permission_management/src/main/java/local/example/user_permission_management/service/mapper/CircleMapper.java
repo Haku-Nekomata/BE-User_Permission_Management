@@ -25,6 +25,10 @@ public class CircleMapper {
         res.setId(circle.getId());
         res.setCircleName(circle.getCircleName());
         res.setDescription(circle.getDescription());
+        res.setCreatedAt(circle.getCreatedAt());
+        res.setCreatedBy(circle.getCreatedBy());
+        res.setUpdatedAt(circle.getUpdatedAt());
+        res.setUpdatedBy(circle.getUpdatedBy());
         return res;
     }
 }

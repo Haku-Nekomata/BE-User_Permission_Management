@@ -15,15 +15,17 @@ import org.springframework.stereotype.Repository;
 public class UserRepositoryImpl implements UserRepository {
     @Override
     public void save(Users users) {
-        String sql = "INSERT INTO users (username, email, password_hash, isActive, gender, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, NOW())";
+        String sql = "INSERT INTO users (userName, fullName, email, password_hash, isActive, gender, avatar, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())";
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, users.getUsername());
-            pstmt.setString(2, users.getEmail());
-            pstmt.setString(3, users.getPassword());
-            pstmt.setBoolean(4, users.isActive());
-            pstmt.setString(5, users.getGender() != null ? users.getGender().name() : null);
-            pstmt.setString(6, users.getCreatedBy());
+            pstmt.setString(1, users.getUserName());
+            pstmt.setString(2, users.getFullName());
+            pstmt.setString(3, users.getEmail());
+            pstmt.setString(4, users.getPassword());
+            pstmt.setBoolean(5, users.isActive());
+            pstmt.setString(6, users.getGender() != null ? users.getGender().name() : null);
+            pstmt.setString(7, users.getAvatar());
+            pstmt.setString(8, users.getCreatedBy());
             pstmt.executeUpdate();
         } catch (Exception e) {
             e.printStackTrace();
@@ -32,26 +34,28 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void update(Users user) {
-        String sql = "UPDATE users SET username = ?, email = ?, password_hash = ?, isActive = ?, gender = ?, roleId = ?, circleId = ?, updatedBy = ?, updatedAt = NOW() WHERE id = ?";
+        String sql = "UPDATE users SET userName = ?, fullName = ?, email = ?, password_hash = ?, isActive = ?, gender = ?, avatar = ?, roleId = ?, circleId = ?, updatedBy = ?, updatedAt = NOW() WHERE id = ?";
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, user.getUsername());
-            pstmt.setString(2, user.getEmail());
-            pstmt.setString(3, user.getPassword());
-            pstmt.setBoolean(4, user.isActive());
-            pstmt.setString(5, user.getGender() != null ? user.getGender().name() : null);
+            pstmt.setString(1, user.getUserName());
+            pstmt.setString(2, user.getFullName());
+            pstmt.setString(3, user.getEmail());
+            pstmt.setString(4, user.getPassword());
+            pstmt.setBoolean(5, user.isActive());
+            pstmt.setString(6, user.getGender() != null ? user.getGender().name() : null);
+            pstmt.setString(7, user.getAvatar());
             if (user.getRoleId() != null && user.getRoleId() != 0) {
-                pstmt.setLong(6, user.getRoleId());
+                pstmt.setLong(8, user.getRoleId());
             } else {
-                pstmt.setNull(6, java.sql.Types.BIGINT);
+                pstmt.setNull(8, java.sql.Types.BIGINT);
             }
             if (user.getCircleId() != null && user.getCircleId() != 0) {
-                pstmt.setLong(7, user.getCircleId());
+                pstmt.setLong(9, user.getCircleId());
             } else {
-                pstmt.setNull(7, java.sql.Types.BIGINT);
+                pstmt.setNull(9, java.sql.Types.BIGINT);
             }
-            pstmt.setString(8, user.getUpdatedBy());
-            pstmt.setLong(9, user.getId());
+            pstmt.setString(10, user.getUpdatedBy());
+            pstmt.setLong(11, user.getId());
             pstmt.executeUpdate();
         } catch (Exception e) {
             e.printStackTrace();
@@ -98,6 +102,80 @@ public class UserRepositoryImpl implements UserRepository {
             e.printStackTrace();
         }
         return Optional.empty();
+    }
+
+    @Override
+    public boolean existByEmail(String email) {
+        String sql = "SELECT 1 FROM users WHERE email = ?";
+        try (Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existByUserName(String userName) {
+        String sql = "SELECT 1 FROM users WHERE userName = ?";
+        try (Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, userName);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existByUserNameAndIdNot(String userName, long id) {
+        String sql = """
+                SELECT 1
+                FROM users
+                WHERE userName = ?
+                AND id <> ?
+                """;
+        try (
+                Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, userName);
+            pstmt.setLong(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existByEmailAndIdNot(String email, long id) {
+        String sql = """
+                SELECT 1
+                FROM users
+                WHERE email = ?
+                AND id <> ?
+                """;
+        try (
+                Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+            pstmt.setLong(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     @Override
@@ -173,10 +251,12 @@ public class UserRepositoryImpl implements UserRepository {
     private Users mapResultSetToUser(ResultSet rs) throws SQLException {
         Users user = new Users();
         user.setId(rs.getLong("id"));
-        user.setUsername(rs.getString("username"));
+        user.setUserName(rs.getString("userName"));
+        user.setFullName(rs.getString("fullName"));
         user.setEmail(rs.getString("email"));
         user.setPassword(rs.getString("password_hash"));
         user.setActive(rs.getBoolean("isActive"));
+        user.setAvatar(rs.getString("avatar"));
         user.setRoleId(rs.getLong("roleId"));
         user.setCircleId(rs.getObject("circleId") != null ? rs.getLong("circleId") : null);
         String roleName = rs.getString("roleName");
@@ -257,10 +337,9 @@ public class UserRepositoryImpl implements UserRepository {
             if (roleId != null && roleId > 0) {
                 pstmt.setLong(1, roleId);
             } else {
-                // Đây là cách gán giá trị NULL cho một cột BIGINT trong JDBC
                 pstmt.setNull(1, java.sql.Types.BIGINT);
             }
-            pstmt.setString(2, SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+            pstmt.setString(2, SecurityService.getCurrentUserName().orElse("SYSTEM"));
             pstmt.setLong(3, userId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
@@ -348,11 +427,74 @@ public class UserRepositoryImpl implements UserRepository {
             } else {
                 pstmt.setNull(1, java.sql.Types.BIGINT);
             }
-            pstmt.setString(2, SecurityService.getCurrentUserLogin().orElse("SYSTEM"));
+            pstmt.setString(2, SecurityService.getCurrentUserName().orElse("SYSTEM"));
             pstmt.setLong(3, userId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public List<Users> findAllBySearchWithLimitOffset(String keyword, int offset, int limit) {
+        List<Users> list = new ArrayList<>();
+        // Sử dụng LOWER để tìm kiếm không phân biệt hoa thường
+        String sql = """
+                    SELECT u.*, r.roleName, c.circleName
+                    FROM users u
+                    LEFT JOIN roles r ON u.roleId = r.id
+                    LEFT JOIN circles c ON u.circleId = c.id
+                    WHERE LOWER(u.userName) LIKE LOWER(?)
+                    OR LOWER(u.fullName) LIKE LOWER(?)
+                    OR LOWER(u.email) LIKE LOWER(?)
+                    LIMIT ? OFFSET ?
+                """;
+
+        try (Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            String searchPattern = "%" + keyword + "%";
+            pstmt.setString(1, searchPattern);
+            pstmt.setString(2, searchPattern);
+            pstmt.setString(3, searchPattern);
+            pstmt.setInt(4, limit);
+            pstmt.setInt(5, offset);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapResultSetToUser(rs));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    @Override
+    public long countAllBySearch(String keyword) {
+        long count = 0;
+        String sql = "SELECT COUNT(id) FROM users " +
+                "WHERE LOWER(userName) LIKE LOWER(?) " +
+                "OR LOWER(fullName) LIKE LOWER(?) " +
+                "OR LOWER(email) LIKE LOWER(?)";
+
+        try (Connection conn = DataManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            String searchPattern = "%" + keyword + "%";
+            pstmt.setString(1, searchPattern);
+            pstmt.setString(2, searchPattern);
+            pstmt.setString(3, searchPattern);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getLong(1);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return count;
     }
 }

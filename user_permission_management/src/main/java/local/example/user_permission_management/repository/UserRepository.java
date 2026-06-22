@@ -34,4 +34,16 @@ public interface UserRepository {
     long countByCircleId(Long circleId);
 
     void updateCircleId(long userId, Long circleId);
+
+    List<Users> findAllBySearchWithLimitOffset(String keyword, int offset, int limit);
+
+    long countAllBySearch(String keyword);
+
+    boolean existByEmail(String email);
+
+    boolean existByUserName(String userName);
+
+    boolean existByUserNameAndIdNot(String userName, long id);
+
+    boolean existByEmailAndIdNot(String email, long id);
 }

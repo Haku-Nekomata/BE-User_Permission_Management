@@ -44,6 +44,7 @@ public class SecurityService {
                 .issuedAt(now)
                 .expiresAt(validity)
                 .claim("id", res.getId())
+                .claim("userName", res.getUserName())
                 .claim("roleId", res.getRoleId())
                 .claim("roleName", res.getRoleName() != null ? res.getRoleName() : "")
                 .build();
@@ -68,6 +69,15 @@ public class SecurityService {
     public static Optional<String> getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
+    }
+
+    public static Optional<String> getCurrentUserName() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+            return Optional.ofNullable(jwt.getClaim("userName"));
+        }
+        return Optional.empty();
     }
 
     public static Optional<Long> getCurrentUserId() {

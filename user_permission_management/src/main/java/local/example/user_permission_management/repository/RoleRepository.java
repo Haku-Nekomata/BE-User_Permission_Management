@@ -25,6 +25,8 @@ public interface RoleRepository {
 
     boolean existsByName(String name);
 
+    boolean existsByNameAndIdNot(String roleName, long id);
+
     boolean checkPermission(Long roleId, String screenCode, String actionType);
 
     long saveFullRole(Roles role, List<PermissionRequest> permissions);

@@ -62,6 +62,14 @@ public class CircleResource {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{circleId}/remove-user/{userId}")
+    public ResponseEntity<Void> removeUserFromCircle(
+            @PathVariable Long circleId,
+            @PathVariable Long userId) {
+        this.userService.removeCircleFromUser(userId, circleId);
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<CircleResponse> updateCircle(@PathVariable("id") Long id,
             @RequestBody UpdateCircleRequest req) {
