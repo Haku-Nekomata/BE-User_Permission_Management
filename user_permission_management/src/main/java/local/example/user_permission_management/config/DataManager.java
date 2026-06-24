@@ -42,7 +42,8 @@ public class DataManager {
                                 + "createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,"
                                 + "createdBy VARCHAR(60) NULL,"
                                 + "updatedAt DATETIME NULL,"
-                                + "updatedBy VARCHAR(60) NULL"
+                                + "updatedBy VARCHAR(60) NULL,"
+                                + "isAdmin BOOLEAN"
                                 + ")";
                 String sqlCircles = "CREATE TABLE IF NOT EXISTS circles ("
                                 + "id BIGINT AUTO_INCREMENT PRIMARY KEY,"
@@ -66,6 +67,7 @@ public class DataManager {
                                 + "updatedAt DATETIME NULL,"
                                 + "updatedBy VARCHAR(60) NULL,"
                                 + "isActive BOOLEAN DEFAULT TRUE,"
+                                + "isAdmin BOOLEAN,"
                                 + "roleId BIGINT NULL,"
                                 + "circleId BIGINT NULL,"
                                 + "CONSTRAINT fk_users_roles FOREIGN KEY(roleId) REFERENCES roles(id) ON DELETE SET NULL,"
@@ -93,7 +95,7 @@ public class DataManager {
                         statement.execute(sqlUsers);
                         statement.execute(sqlScreens);
                         statement.execute(sqlPermissions);
-                        System.out.println("Database Created Success.");
+                        System.out.println("Database Prepared Success.");
                 } catch (SQLException e) {
                         System.err.println("ERROR:" + e.getMessage());
                 }

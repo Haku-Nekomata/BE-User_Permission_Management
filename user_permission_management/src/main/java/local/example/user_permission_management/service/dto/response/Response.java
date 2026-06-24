@@ -9,13 +9,6 @@ public class Response<T> {
     public Response() {
     }
 
-    public Response(int statusCode, String error, Object message, T data) {
-        this.statusCode = statusCode;
-        this.error = error;
-        this.message = message;
-        this.data = data;
-    }
-
     public int getStatusCode() {
         return statusCode;
     }

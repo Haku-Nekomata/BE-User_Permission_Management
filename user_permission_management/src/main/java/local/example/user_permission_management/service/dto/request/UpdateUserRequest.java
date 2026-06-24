@@ -8,8 +8,7 @@ public class UpdateUserRequest {
     private String fullName;
     private boolean resetPassword;
     private Gender gender;
-    private long roleId;
-    private boolean active;
+    private boolean isActive;
 
     public UpdateUserRequest() {
     }
@@ -46,14 +45,6 @@ public class UpdateUserRequest {
         this.resetPassword = resetPassword;
     }
 
-    public long getRoleId() {
-        return roleId;
-    }
-
-    public void setRoleId(long roleId) {
-        this.roleId = roleId;
-    }
-
     public Gender getGender() {
         return gender;
     }
@@ -63,10 +54,10 @@ public class UpdateUserRequest {
     }
 
     public boolean isActive() {
-        return active;
+        return isActive;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
+    public void setActive(boolean isActive) {
+        this.isActive = isActive;
     }
 }

@@ -11,21 +11,10 @@ public class RoleResponse {
     private String createdBy;
     private Instant updatedAt;
     private String updatedBy;
+    private boolean isAdmin;
     private List<PermissionResponse> permissions;
 
     public RoleResponse() {
-    }
-
-    public RoleResponse(long id, String roleName, String description, Instant createdAt,
-            String createdBy, Instant updatedAt, String updatedBy, List<PermissionResponse> permissions) {
-        this.id = id;
-        this.roleName = roleName;
-        this.description = description;
-        this.createdAt = createdAt;
-        this.createdBy = createdBy;
-        this.updatedAt = updatedAt;
-        this.updatedBy = updatedBy;
-        this.permissions = permissions;
     }
 
     public long getId() {
@@ -82,6 +71,14 @@ public class RoleResponse {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public boolean isAdmin() {
+        return isAdmin;
+    }
+
+    public void setAdmin(boolean isAdmin) {
+        this.isAdmin = isAdmin;
     }
 
     public List<PermissionResponse> getPermissions() {

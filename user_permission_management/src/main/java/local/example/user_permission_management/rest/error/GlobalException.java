@@ -35,4 +35,14 @@ public class GlobalException {
         res.setMessage(ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
+
+    @ExceptionHandler(value = ForbiddenException.class)
+    public ResponseEntity<Response> handleForbiddenException(ForbiddenException ex) {
+        Response res = new Response();
+        res.setStatusCode(HttpStatus.FORBIDDEN.value());
+        res.setError("Forbidden");
+        res.setMessage(ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
+    }
 }

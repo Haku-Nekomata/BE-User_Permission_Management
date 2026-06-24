@@ -4,7 +4,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import local.example.user_permission_management.domain.Roles;
 import local.example.user_permission_management.repository.RoleRepository;
+import local.example.user_permission_management.repository.UserRepository;
 import local.example.user_permission_management.rest.error.BadRequestAlertException;
+import local.example.user_permission_management.rest.error.ForbiddenException;
 import local.example.user_permission_management.rest.error.NotFoundAlertException;
 import local.example.user_permission_management.security.SecurityService;
 import local.example.user_permission_management.service.RoleService;
@@ -22,10 +24,12 @@ import lombok.extern.slf4j.Slf4j;
 public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final RoleMapper roleMapper;
+    private final UserRepository userRepository;
 
-    public RoleServiceImpl(RoleRepository roleRepository, RoleMapper roleMapper) {
+    public RoleServiceImpl(RoleRepository roleRepository, RoleMapper roleMapper, UserRepository userRepository) {
         this.roleRepository = roleRepository;
         this.roleMapper = roleMapper;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -45,8 +49,10 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public RoleResponse update(long id, UpdateRoleRequest req) {
-        Roles currentRole = roleRepository.findById(id)
-                .orElseThrow(() -> new NotFoundAlertException("Role not found"));
+        Roles currentRole = findRoleById(id);
+        if (currentRole.isAdmin()) {
+            throw new ForbiddenException("System administrator role cannot be modified");
+        }
         validateRoleInfo(req.getRoleName());
         if (roleRepository.existsByNameAndIdNot(req.getRoleName(), id))
             throw new BadRequestAlertException("Role already exists");
@@ -62,7 +68,13 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public void delete(long id) {
-        findRoleById(id);
+        Roles currentRole = findRoleById(id);
+        if (currentRole.isAdmin()) {
+            throw new ForbiddenException("System administrator role cannot be modified");
+        }
+        if (userRepository.countByRoleId(id) > 0) {
+            throw new BadRequestAlertException("Cannot delete role that has active members");
+        }
         this.roleRepository.deleteById(id);
     }
 

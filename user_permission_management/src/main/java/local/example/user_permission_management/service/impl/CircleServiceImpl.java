@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import local.example.user_permission_management.domain.Circles;
 import local.example.user_permission_management.repository.CircleRepository;
+import local.example.user_permission_management.repository.UserRepository;
 import local.example.user_permission_management.rest.error.BadRequestAlertException;
 import local.example.user_permission_management.rest.error.NotFoundAlertException;
 import local.example.user_permission_management.security.SecurityService;
@@ -19,11 +20,13 @@ import local.example.user_permission_management.service.mapper.CircleMapper;
 public class CircleServiceImpl implements CircleService {
     private final CircleRepository circleRepository;
     private final CircleMapper circleMapper;
+    private final UserRepository userRepository;
 
     public CircleServiceImpl(CircleRepository circleRepository,
-            CircleMapper circleMapper) {
+            CircleMapper circleMapper, UserRepository userRepository) {
         this.circleRepository = circleRepository;
         this.circleMapper = circleMapper;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -55,9 +58,9 @@ public class CircleServiceImpl implements CircleService {
 
     @Override
     public void delete(long id) {
-        // if (userRepository.countByCircleId(id) > 0) {
-        // throw new RuntimeException("Cannot delete circle that has active members");
-        // }
+        if (userRepository.countByCircleId(id) > 0) {
+            throw new BadRequestAlertException("Cannot delete circle that has active members");
+        }
         findCircleById(id);
         circleRepository.deleteById(id);
     }

@@ -34,7 +34,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void update(Users user) {
-        String sql = "UPDATE users SET userName = ?, fullName = ?, email = ?, password_hash = ?, isActive = ?, gender = ?, avatar = ?, roleId = ?, circleId = ?, updatedBy = ?, updatedAt = NOW() WHERE id = ?";
+        String sql = "UPDATE users SET userName = ?, fullName = ?, email = ?, password_hash = ?, isActive = ?, gender = ?, avatar = ?, updatedBy = ?, updatedAt = NOW() WHERE id = ?";
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, user.getUserName());
@@ -44,18 +44,8 @@ public class UserRepositoryImpl implements UserRepository {
             pstmt.setBoolean(5, user.isActive());
             pstmt.setString(6, user.getGender() != null ? user.getGender().name() : null);
             pstmt.setString(7, user.getAvatar());
-            if (user.getRoleId() != null && user.getRoleId() != 0) {
-                pstmt.setLong(8, user.getRoleId());
-            } else {
-                pstmt.setNull(8, java.sql.Types.BIGINT);
-            }
-            if (user.getCircleId() != null && user.getCircleId() != 0) {
-                pstmt.setLong(9, user.getCircleId());
-            } else {
-                pstmt.setNull(9, java.sql.Types.BIGINT);
-            }
-            pstmt.setString(10, user.getUpdatedBy());
-            pstmt.setLong(11, user.getId());
+            pstmt.setString(8, user.getUpdatedBy());
+            pstmt.setLong(9, user.getId());
             pstmt.executeUpdate();
         } catch (Exception e) {
             e.printStackTrace();
@@ -64,11 +54,13 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<Users> findById(long id) {
-        String sql = "SELECT u.*, r.roleName, c.circleName " +
-                "FROM users u " +
-                "LEFT JOIN roles r ON u.roleId = r.id " +
-                "LEFT JOIN circles c ON u.circleId = c.id " +
-                "WHERE u.id = ?";
+        String sql = """
+                SELECT u.*, r.roleName, c.circleName
+                FROM users u
+                LEFT JOIN roles r ON u.roleId = r.id
+                LEFT JOIN circles c ON u.circleId = c.id
+                WHERE u.id = ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, id);
@@ -85,11 +77,13 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<Users> findByEmail(String email) {
-        String sql = "SELECT u.*, r.roleName, c.circleName " +
-                "FROM users u " +
-                "LEFT JOIN roles r ON u.roleId = r.id " +
-                "LEFT JOIN circles c ON u.circleId = c.id " +
-                "WHERE u.email = ?";
+        String sql = """
+                SELECT u.*, r.roleName, c.circleName
+                FROM users u
+                LEFT JOIN roles r ON u.roleId = r.id
+                LEFT JOIN circles c ON u.circleId = c.id
+                WHERE u.email = ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, email);
@@ -200,11 +194,13 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public List<Users> findAllWithLimitOffset(int offset, int limit) {
         List<Users> list = new ArrayList<>();
-        String sql = "SELECT u.*, r.roleName, c.circleName " +
-                "FROM users u " +
-                "LEFT JOIN roles r ON u.roleId = r.id " +
-                "LEFT JOIN circles c ON u.circleId = c.id " +
-                "LIMIT ? OFFSET ?";
+        String sql = """
+                SELECT u.*, r.roleName, c.circleName
+                FROM users u
+                LEFT JOIN roles r ON u.roleId = r.id
+                LEFT JOIN circles c ON u.circleId = c.id
+                LIMIT ? OFFSET ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, limit);
@@ -256,6 +252,7 @@ public class UserRepositoryImpl implements UserRepository {
         user.setEmail(rs.getString("email"));
         user.setPassword(rs.getString("password_hash"));
         user.setActive(rs.getBoolean("isActive"));
+        user.setAdmin(rs.getBoolean("isAdmin"));
         user.setAvatar(rs.getString("avatar"));
         user.setRoleId(rs.getLong("roleId"));
         user.setCircleId(rs.getObject("circleId") != null ? rs.getLong("circleId") : null);
@@ -290,12 +287,14 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public List<Users> findAllByRoleId(Long roleId, int offset, int limit) {
         List<Users> users = new ArrayList<>();
-        String sql = "SELECT u.*, r.roleName, c.circleName " +
-                "FROM users u " +
-                "LEFT JOIN roles r ON u.roleId = r.id " +
-                "LEFT JOIN circles c ON u.circleId = c.id " +
-                "WHERE u.roleId = ? " +
-                "LIMIT ? OFFSET ?";
+        String sql = """
+                SELECT u.*, r.roleName, c.circleName
+                FROM users u
+                LEFT JOIN roles r ON u.roleId = r.id
+                LEFT JOIN circles c ON u.circleId = c.id
+                WHERE u.roleId = ?
+                LIMIT ? OFFSET ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, roleId);
@@ -349,11 +348,13 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<Users> findByUserName(String userName) {
-        String sql = "SELECT u.*, r.roleName, c.circleName " +
-                "FROM users u " +
-                "LEFT JOIN roles r ON u.roleId = r.id " +
-                "LEFT JOIN circles c ON u.circleId = c.id " +
-                "WHERE u.userName = ?";
+        String sql = """
+                SELECT u.*, r.roleName, c.circleName
+                FROM users u
+                LEFT JOIN roles r ON u.roleId = r.id
+                LEFT JOIN circles c ON u.circleId = c.id
+                WHERE u.userName = ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, userName);
@@ -371,7 +372,6 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public List<Users> findAllByCircleId(Long circleId, int offset, int limit) {
         List<Users> users = new ArrayList<>();
-
         String sql = """
                 SELECT u.*, r.roleName, c.circleName
                 FROM users u
@@ -383,7 +383,6 @@ public class UserRepositoryImpl implements UserRepository {
 
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
             pstmt.setLong(1, circleId);
             pstmt.setInt(2, limit);
             pstmt.setInt(3, offset);
@@ -438,7 +437,6 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public List<Users> findAllBySearchWithLimitOffset(String keyword, int offset, int limit) {
         List<Users> list = new ArrayList<>();
-        // Sử dụng LOWER để tìm kiếm không phân biệt hoa thường
         String sql = """
                     SELECT u.*, r.roleName, c.circleName
                     FROM users u
@@ -449,17 +447,14 @@ public class UserRepositoryImpl implements UserRepository {
                     OR LOWER(u.email) LIKE LOWER(?)
                     LIMIT ? OFFSET ?
                 """;
-
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
             String searchPattern = "%" + keyword + "%";
             pstmt.setString(1, searchPattern);
             pstmt.setString(2, searchPattern);
             pstmt.setString(3, searchPattern);
             pstmt.setInt(4, limit);
             pstmt.setInt(5, offset);
-
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapResultSetToUser(rs));
@@ -474,19 +469,18 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public long countAllBySearch(String keyword) {
         long count = 0;
-        String sql = "SELECT COUNT(id) FROM users " +
-                "WHERE LOWER(userName) LIKE LOWER(?) " +
-                "OR LOWER(fullName) LIKE LOWER(?) " +
-                "OR LOWER(email) LIKE LOWER(?)";
-
+        String sql = """
+                SELECT COUNT(id) FROM users
+                WHERE LOWER(userName) LIKE LOWER(?)
+                OR LOWER(fullName) LIKE LOWER(?)
+                OR LOWER(email) LIKE LOWER(?)
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
             String searchPattern = "%" + keyword + "%";
             pstmt.setString(1, searchPattern);
             pstmt.setString(2, searchPattern);
             pstmt.setString(3, searchPattern);
-
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     count = rs.getLong(1);

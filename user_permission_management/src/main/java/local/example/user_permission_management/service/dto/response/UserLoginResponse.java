@@ -10,11 +10,6 @@ public class UserLoginResponse {
     public UserLoginResponse() {
     }
 
-    public UserLoginResponse(String accessToken, UserInfo user) {
-        this.accessToken = accessToken;
-        this.user = user;
-    }
-
     public String getAccessToken() {
         return accessToken;
     }

@@ -110,8 +110,7 @@ public class RoleRepositoryImpl implements RoleRepository {
                 WHERE roleName = ?
                 AND id <> ?
                 """;
-        try (
-                Connection conn = DataManager.getConnection();
+        try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql);) {
             pstmt.setString(1, roleName);
             pstmt.setLong(2, id);
@@ -126,9 +125,16 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public boolean checkPermission(Long roleId, String screenCode, String field) {
-        String sql = "SELECT p." + field + " FROM permissions p " +
-                "JOIN screens s ON p.screenId = s.id " +
-                "WHERE p.roleId = ? AND s.screenCode = ?";
+        if (!"canView".equals(field) && !"canEdit".equals(field)) {
+            throw new IllegalArgumentException("Invalid permission field: " + field);
+        }
+
+        String sql = """
+                SELECT p.%s
+                FROM permissions p
+                JOIN screens s ON p.screenId = s.id
+                WHERE p.roleId = ? AND s.screenCode = ?
+                """.formatted(field);
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, roleId);
@@ -199,17 +205,14 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public void updatePermissionsBatch(long roleId, List<PermissionRequest> requests) {
-        // Câu lệnh 1: Xóa sạch quyền cũ của Role này
         String deleteSql = "DELETE FROM permissions WHERE roleId = ?";
         String insertSql = "INSERT INTO permissions (roleId, screenId, canView, canEdit) VALUES (?, ?, ?, ?)";
         try (Connection conn = DataManager.getConnection()) {
-            conn.setAutoCommit(false); // Quan trọng: Để đảm bảo Xóa và Chèn là một khối thống nhất
-            // Bước 1: Xóa hết quyền cũ
+            conn.setAutoCommit(false);
             try (PreparedStatement deletePstmt = conn.prepareStatement(deleteSql)) {
                 deletePstmt.setLong(1, roleId);
                 deletePstmt.executeUpdate();
             }
-            // Bước 2: Chèn batch mới
             if (requests != null && !requests.isEmpty()) {
                 try (PreparedStatement insertPstmt = conn.prepareStatement(insertSql)) {
                     for (PermissionRequest req : requests) {
@@ -222,9 +225,8 @@ public class RoleRepositoryImpl implements RoleRepository {
                     insertPstmt.executeBatch();
                 }
             }
-            conn.commit(); // Lưu thay đổi nếu mọi thứ ổn định
+            conn.commit();
         } catch (SQLException e) {
-            // Nếu có lỗi ở bất kỳ bước nào, Rollback lại để không mất dữ liệu cũ
             try (Connection conn = DataManager.getConnection()) {
                 conn.rollback();
             } catch (SQLException ex) {
@@ -271,10 +273,12 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public List<PermissionResponse> findPermissionsByRoleId(long roleId) {
         List<PermissionResponse> list = new ArrayList<>();
-        String sql = "SELECT p.screenId, s.screenCode, s.screenName, p.canView, p.canEdit " +
-                "FROM permissions p " +
-                "JOIN screens s ON p.screenId = s.id " +
-                "WHERE p.roleId = ?";
+        String sql = """
+                SELECT p.screenId, s.screenCode, s.screenName, p.canView, p.canEdit
+                FROM permissions p
+                JOIN screens s ON p.screenId = s.id
+                WHERE p.roleId = ?
+                """;
         try (Connection conn = DataManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setLong(1, roleId);
@@ -299,6 +303,7 @@ public class RoleRepositoryImpl implements RoleRepository {
         role.setId(rs.getLong("id"));
         role.setRoleName(rs.getString("roleName"));
         role.setDescription(rs.getString("description"));
+        role.setAdmin(rs.getBoolean("isAdmin"));
         Timestamp createdAt = rs.getTimestamp("createdAt");
         if (createdAt != null)
             role.setCreatedAt(createdAt.toInstant());

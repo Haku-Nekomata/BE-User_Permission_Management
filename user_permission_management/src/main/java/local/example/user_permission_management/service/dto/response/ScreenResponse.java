@@ -8,12 +8,6 @@ public class ScreenResponse {
     public ScreenResponse() {
     }
 
-    public ScreenResponse(Long id, String screenCode, String screenName) {
-        this.id = id;
-        this.screenCode = screenCode;
-        this.screenName = screenName;
-    }
-
     public Long getId() {
         return id;
     }

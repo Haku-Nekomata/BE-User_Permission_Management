@@ -29,7 +29,7 @@ public class DataInitializer {
 
     private long createRoleIfNotExist(String name, String desc) {
         String checkSql = "SELECT id FROM roles WHERE roleName = ?";
-        String insertSql = "INSERT INTO roles (roleName, description, createdBy, createdAt) VALUES (?, ?, 'SYSTEM', NOW())";
+        String insertSql = "INSERT INTO roles (roleName, description, isAdmin, createdBy, createdAt) VALUES (?, ?, 1, 'SYSTEM', NOW())";
         try (Connection conn = DataManager.getConnection()) {
             PreparedStatement pstmt = conn.prepareStatement(checkSql);
             pstmt.setString(1, name);
@@ -52,7 +52,7 @@ public class DataInitializer {
     private void createUserIfNotExist(String name, long roleId) {
         String email = name + "@example.com";
         String checkSql = "SELECT id FROM users WHERE email = ?";
-        String insertSql = "INSERT INTO users (username, fullName, email, password_hash, roleId, isActive, createdAt) VALUES (?, ?, ?, ?, ?, 1, NOW())";
+        String insertSql = "INSERT INTO users (username, fullName, email, password_hash, roleId, isActive, isAdmin, createdAt) VALUES (?, ?, ?, ?, ?, 1, 1, NOW())";
         try (Connection conn = DataManager.getConnection()) {
             PreparedStatement pstmt = conn.prepareStatement(checkSql);
             pstmt.setString(1, email);

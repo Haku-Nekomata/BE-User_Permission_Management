@@ -40,6 +40,7 @@ public class UserMapper {
         response.setRoleId(user.getRoleId());
         response.setCircleId(user.getCircleId());
         response.setCircleName(user.getCircleName());
+        response.setAdmin(user.isAdmin());
         return response;
     }
 }

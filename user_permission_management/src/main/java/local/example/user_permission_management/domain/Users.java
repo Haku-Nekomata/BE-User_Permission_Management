@@ -19,6 +19,7 @@ public class Users {
     private Instant updatedAt;
     private String updatedBy;
     private boolean isActive;
+    private boolean isAdmin;
     private String roleName;
     private String circleName;
 
@@ -143,6 +144,14 @@ public class Users {
 
     public void setActive(boolean active) {
         isActive = active;
+    }
+
+    public boolean isAdmin() {
+        return isAdmin;
+    }
+
+    public void setAdmin(boolean isAdmin) {
+        this.isAdmin = isAdmin;
     }
 
     public String getRoleName() {

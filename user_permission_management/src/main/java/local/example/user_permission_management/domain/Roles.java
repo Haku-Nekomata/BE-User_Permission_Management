@@ -10,6 +10,7 @@ public class Roles {
     private String createdBy;
     private Instant updatedAt;
     private String updatedBy;
+    private boolean isAdmin;
 
     public Roles() {
     }
@@ -68,5 +69,13 @@ public class Roles {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public boolean isAdmin() {
+        return isAdmin;
+    }
+
+    public void setAdmin(boolean isAdmin) {
+        this.isAdmin = isAdmin;
     }
 }

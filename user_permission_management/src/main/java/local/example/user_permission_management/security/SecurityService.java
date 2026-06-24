@@ -66,6 +66,7 @@ public class SecurityService {
     // return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader,
     // claims)).getTokenValue();
     // }
+
     public static Optional<String> getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));

@@ -29,6 +29,7 @@ public class RoleMapper {
         response.setCreatedBy(role.getCreatedBy());
         response.setUpdatedAt(role.getUpdatedAt());
         response.setUpdatedBy(role.getUpdatedBy());
+        response.setAdmin(role.isAdmin());
         return response;
     }
 }

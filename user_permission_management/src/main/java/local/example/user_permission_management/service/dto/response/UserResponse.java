@@ -15,6 +15,7 @@ public class UserResponse {
     private Long circleId;
     private String circleName;
     private boolean isActive;
+    private boolean isAdmin;
     private Instant createdAt;
     private String createdBy;
     private Instant updatedAt;
@@ -109,6 +110,14 @@ public class UserResponse {
 
     public void setActive(boolean isActive) {
         this.isActive = isActive;
+    }
+
+    public boolean isAdmin() {
+        return isAdmin;
+    }
+
+    public void setAdmin(boolean isAdmin) {
+        this.isAdmin = isAdmin;
     }
 
     public Instant getCreatedAt() {

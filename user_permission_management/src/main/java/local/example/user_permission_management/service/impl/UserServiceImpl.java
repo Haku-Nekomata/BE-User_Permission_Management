@@ -9,6 +9,7 @@ import local.example.user_permission_management.repository.CircleRepository;
 import local.example.user_permission_management.repository.RoleRepository;
 import local.example.user_permission_management.repository.UserRepository;
 import local.example.user_permission_management.rest.error.BadRequestAlertException;
+import local.example.user_permission_management.rest.error.ForbiddenException;
 import local.example.user_permission_management.rest.error.NotFoundAlertException;
 import local.example.user_permission_management.security.SecurityService;
 import local.example.user_permission_management.service.UserService;
@@ -58,8 +59,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse adminUpdate(long id, UpdateUserRequest req) {
-        validateUpdateUserRequest(id, req);
         Users currentUser = findUserById(id);
+        if (currentUser.isAdmin()) {
+            throw new ForbiddenException("System administrator account cannot be modified");
+        }
+        validateUpdateUserRequest(id, req);
         currentUser.setUpdatedBy(SecurityService.getCurrentUserName().orElse("SYSTEM"));
         UpdateBasicInfo(currentUser, req.getEmail(), req.getUserName(), req.getGender(), req.getFullName());
         if (req.isResetPassword()) {
@@ -100,7 +104,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void delete(long id) {
-        findUserById(id);
+        Users currentUser = findUserById(id);
+        if (currentUser.isAdmin()) {
+            throw new ForbiddenException("System administrator account cannot be modified");
+        }
         this.userRepository.deleteById(id);
     }
 
@@ -117,10 +124,8 @@ public class UserServiceImpl implements UserService {
         if (size < 1)
             size = 10;
         int offset = (page - 1) * size;
-
         List<Users> listUsers;
         long totalElements;
-
         if (search != null && !search.trim().isEmpty()) {
             String keyword = search.trim();
             listUsers = this.userRepository.findAllBySearchWithLimitOffset(keyword, offset, size);
@@ -129,23 +134,18 @@ public class UserServiceImpl implements UserService {
             listUsers = this.userRepository.findAllWithLimitOffset(offset, size);
             totalElements = this.userRepository.countAll();
         }
-
         int totalPages = (int) Math.ceil((double) totalElements / size);
-
         PaginationResponse.Meta meta = new PaginationResponse.Meta();
         meta.setPage(page);
         meta.setSize(size);
         meta.setTotalElements(totalElements);
         meta.setTotalPages(totalPages);
-
         List<UserResponse> usersDtoList = listUsers.stream()
                 .map(this.userMapper::userToUserResponse)
                 .toList();
-
         PaginationResponse res = new PaginationResponse();
         res.setMeta(meta);
         res.setResult(usersDtoList);
-
         return res;
     }
 
